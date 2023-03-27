@@ -1,0 +1,13 @@
+{
+  "name": "ocean-news-aggregator",
+  "version": "1.0.0",
+  "description": "Example of creating a function that runs as a cron job using the serverless `schedule` event",
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "airtable": "^0.11.6",
+    "dotenv": "^16.0.3",
+    "moment": "^2.29.4",
+    "node-fetch": "^3.3.1"
+  }
+}

@@ -1,0 +1,22 @@
+org: wmlutz
+app: ocean-news-aggregator
+service: ocean-news-aggregator
+frameworkVersion: '3'
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+
+functions:
+  manualRun:
+    handler: index.run
+
+  rateHandler:
+    handler: index.run
+    events:
+      # Invoke Lambda function every minute
+      - schedule: 
+          rate: rate(7 days)
+          enabled: false
+
