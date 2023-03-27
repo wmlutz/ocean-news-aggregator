@@ -4,10 +4,16 @@
   "description": "Example of creating a function that runs as a cron job using the serverless `schedule` event",
   "author": "",
   "license": "MIT",
+  "scripts": {
+    "lint": "eslint ."
+  },
   "dependencies": {
     "airtable": "^0.11.6",
     "dotenv": "^16.0.3",
     "moment": "^2.29.4",
     "node-fetch": "^3.3.1"
+  },
+  "devDependencies": {
+    "eslint": "^8.36.0"
   }
 }

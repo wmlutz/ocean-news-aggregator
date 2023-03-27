@@ -5,6 +5,9 @@ frameworkVersion: '3'
 useDotenv: true
 
 provider:
+  environment:
+    AIRTABLE_API_KEY: ${param:airtableKey}
+    GNEWS_API_KEY: ${param:gNewsKey}
   name: aws
   runtime: nodejs18.x
 
@@ -15,7 +18,6 @@ functions:
   rateHandler:
     handler: index.run
     events:
-      # Invoke Lambda function every minute
       - schedule: 
           rate: rate(7 days)
           enabled: false
