@@ -2,58 +2,35 @@ let { saveToAirtable } = require("./src/saveToAirtable");
 const Parser = require('rss-parser');
 const parser = new Parser();
 const sift = require('sift');
+const { RSS_FEEDS } = require("./src/RSS_FEEDS");
 
-const FT_RSS = "https://www.ft.com/myft/following/5791fb46-1737-4d35-bb52-1ef89a1aab4e.rss";
-const CANARY_RSS = "https://www.canarymedia.com/rss.rss";
-const TC_RSS = "https://techcrunch.com/feed/";
-const BIOMASS_MAG_RSS = "https://biomassmagazine.com/rss.xml";
-const PRN_ENVIRO = "https://www.prnewswire.com/rss/environment-latest-news/environment-latest-news-list.rss"
-const PRN_ALL = "https://www.prnewswire.com/rss/news-releases-list.rss"
-const PRN_BIZ = "https://www.prnewswire.com/rss/business-technology-latest-news/business-technology-latest-news-list.rss";
+const INVEST_REGEX = /(venture|raise|raised|investment|startup|series a|series b|series c|seed|pre-seed|post-seed|series d|ipo|series e|series f|funding|vc|round|investor|oversubscribed|capital)/i
+const INDUSTRY_REGEX = /\b(ocean|maritime|fishing|fishery|aquaculture|wind turbine|algae|marine|water|sea|river|offshore wind|wave|microalgae|coastline|shipping|shipbuilding|ship|ships|boat|sailing|container ship|bluetech|oceantech|marinetech|maritimetech|submarine|port|ports)\b/i;
 
-const INDUSTRIES = /ocean|maritime|fishing|fishery|aquaculture|algae|marine|water|sea|river|offshore wind|wave|microalgae|coastline|shipping|shipbuilding|boat|sailing|container ship|bluetech|oceantech|marinetech|maritimetech|submarine/i;
-const INVESTMENTS = /venture|investment|startup|series a|series b|series c|seed|pre-seed|post-seed|series d|ipo|series e|series f|funding|vc|round|investor|oversubscribed|capital/i
-const NONOWORDS = /earnings|webinar|class action/i;
+const filterFunction = sift({ 
+  $and: [
+    {
+      title: INVEST_REGEX,
+      $or: [
+        { title: INDUSTRY_REGEX },
+        { description: INDUSTRY_REGEX }
+      ]
+    }
+  ]
+});
 
-const regexPattern = /(ocean|sea|water|marine)/i;
-
-function filterArticles(articles) {
-  const filteredArr = sift({ title: regexPattern }, articles);
-  return filteredArr;
-}
-
-async function getFTArticles() {
-  try {
-    const feed = await parser.parseURL(FT_RSS);
-    const articles = feed.items.map((article) => {
-      return {
-        'source': 'Financial Times',
-        'title': article.title,
-        'url': article.link,
-        'publishedAt': article.isoDate,
-        'description': article.contentSnippet,
-      };
-    });
-    return articles;
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-
-
-async function getPRNArticles(feedUrl) {
+async function getRSSArticles(feedUrl, source) {
   try {
     const feed = await parser.parseURL(feedUrl);
-    const articles = feed.items.map((article) => {
+    const articles = feed.items.filter(x => (x?.language == 'en-US' || !x?.language)).map((item) => {
       return {
-        'source': 'PR Newswire',
-        'title': article.title,
-        'url': article.link,
-        'publishedAt': article.pubDate,
-        'description': article.contentSnippet,
+        'source': source,
+        'title': item.title,
+        'url': item.link,
+        'publishedAt': item.isoDate || item.pubDate,
+        'description': item.contentSnippet || item.description,
       };
-    });
+  });
     return articles;
   } catch (error) {
     console.error(error);
@@ -61,20 +38,51 @@ async function getPRNArticles(feedUrl) {
 }
 
 module.exports.run = async (event, context) => {
-  // let newsData = await searchGNews(SEARCH_QUERY);
-  const ftData = []//await getFTArticles();
-  const enviroPRNArticles = await getPRNArticles(PRN_ENVIRO);
-  const allPRNArticles = await getPRNArticles(PRN_ALL);
-  const bizPRNArticles = await getPRNArticles(PRN_BIZ);
-  
-  const concatArt =[...ftData, ...enviroPRNArticles, ...allPRNArticles, ...bizPRNArticles]
+  // const concatArt = [];
+  // for (const feed of RSS_FEEDS) {
+  //   const articles = await getRSSArticles(feed.url, feed.source);
+  //   concatArt.push(...articles);
+  // }
 
-  const filteredData = filterArticles(concatArt);
+  const concatArt = require('./seed_data.json')
 
-  console.log('fitleredData', typeof filteredData, filteredData)
+  const filteredData = concatArt.filter(filterFunction);
+  const rejectedData = concatArt.filter(x => !filteredData.includes(x))
 
-  // saveToAirtable(filteredData);
+  saveToAirtable(filteredData, 'News');
+  saveToAirtable(rejectedData, 'Rejected');
+
+  // console.log('approved data: \n', filteredData)
 
   let time = new Date();
-  console.log(`OceanTech News Aggregator cron function ran at ${time}`);
+  console.log(
+    `OceanTech News Aggregator function ran at ${time}.
+    Total articles processed: ${concatArt.length}
+    Approved articles: ${filteredData.length}
+    Rejected articles: ${rejectedData.length}
+    `);
 };
+
+// const articles = [
+//   {
+//     'source': 'source1',
+//     'title': 'Ocean waves',
+//     'url': 'url1',
+//     'publishedAt': '2022-01-01',
+//     'description': 'description1',
+//   },
+//   {
+//     'source': 'source2',
+//     'title': 'Mountain trekking',
+//     'url': 'url2',
+//     'publishedAt': '2022-01-02',
+//     'description': 'description2',
+//   },
+//   {
+//     'source': 'source3',
+//     'title': 'Exploring the sea',
+//     'url': 'url3',
+//     'publishedAt': '2022-01-03',
+//     'description': 'description3',
+//   },
+// ];

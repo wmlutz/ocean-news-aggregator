@@ -3,7 +3,7 @@ let moment = require('moment');
 
 let EMOJIS = ['🌊', '💧', '☔', '🌧', '🚢', '🛥', '🛳', '🚤', '🛶', '⛵', '🛟', '⚓', '🌎', '🦀', '🦞', '🦐', '🦑', '🦪', '🐳', '🐋', '🐬', '🦭', '🐟', '🐠', '🐡', '🦈', '🐙', '🐚', '🪸', '🤖', '🚰'];
 
-function saveToAirtable(articles) {
+function saveToAirtable(articles, base_name) {
   let API_KEY = process.env.AIRTABLE_API_KEY;
   let base = new Airtable({ apiKey: API_KEY }).base('appBOBEPYI0u4OtWc');
 
@@ -28,15 +28,13 @@ function saveToAirtable(articles) {
       })
     });
 
-    // console.log(`Batch ${i} records: `,records)
-
     // Call create method on News table to create all records in one API call
-    base('News').create(records, {typecast: true}, (error, records) => {
+    base(base_name).create(records, {typecast: true}, (error, records) => {
       if (error) {
         console.error(error);
         return;
       }
-      console.log(`Created ${records.length} records.`);
+      console.log(`Created ${records.length} Airtable records.`);
     });
   }
 }
