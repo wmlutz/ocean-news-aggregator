@@ -148,6 +148,12 @@ const RSS_FEEDS = [
   {
     source: "Crunchbase News",
     url: 'https://news.crunchbase.com/feed/'
+  }, {
+    source: 'Ag Funder News',
+    url: 'https://agfundernews.com/feed'
+  }, {
+    source: 'EU Startups News',
+    url: 'https://feeds.feedburner.com/eu-startups'
   }
 ];
 
