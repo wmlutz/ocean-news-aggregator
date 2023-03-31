@@ -13,22 +13,30 @@ function findKeyword(str) {
   return "NONE";
 }
 
-// EMOJIS[Math.floor(Math.random() * EMOJIS.length)]
+async function removeExistingTitles(records, base, table_name) {
+  try {
+    let titleString = records.map(record => {
+      return `Title="${record.title}"`
+    }).join(',')
 
-async function removeExistingTitles(records, base, base_name) {
-  let existingRecords = await base(base_name).select({
-    filterByFormula: `OR(${records.map(record => `Title='${record.fields.Title}'`).join(',')})`
-  }).all();
+    console.log('TitleString', titleString)
 
-  let existingTitles = existingRecords.map(record => record.get('Title'));
-
-  // Filter out the records with titles that already exist
-  let newRecords = records.filter(record => !existingTitles.includes(record.fields.Title));
-
-  return newRecords;
+    let existingRecords = await base(table_name).select({
+      filterByFormula: `OR(${titleString})`
+    }).all();
+  
+    let existingTitles = existingRecords.map(record => record.get('Title'));
+  
+    // Filter out the records with titles that already exist
+    let newRecords = records.filter(record => !existingTitles.includes(record.title));
+  
+    return newRecords;
+  } catch (error) {
+    console.log('remove dupe error', error)
+  }
 }
 
-async function saveToAirtable(articles, base_name) {
+async function saveToAirtable(articles, table_name) {
   let API_KEY = process.env.AIRTABLE_API_KEY;
   let base = new Airtable({ apiKey: API_KEY }).base('appBOBEPYI0u4OtWc');
 
@@ -38,8 +46,10 @@ async function saveToAirtable(articles, base_name) {
   for (let i = 0; i < articles.length; i += chunkSize) {
     let chunk = articles.slice(i, i + chunkSize);
 
+    let tenRecs = await removeExistingTitles(chunk, base, table_name)
+
     // Map each article to an object with the fields and values to create in Airtable
-    let records = chunk.map(({ source, title, url, publishedAt, description }) => {
+    let records = tenRecs.map(({ source, title, url, publishedAt, description }) => {
       let keyword = findKeyword(title + " " + description)
       let emojis = wordEmojiMap[keyword] || ["💧"]
       return {
@@ -55,21 +65,19 @@ async function saveToAirtable(articles, base_name) {
       };
     });
 
-    // Remove existing titles from the records
-    let newRecords = await removeExistingTitles(records, base, base_name);
-
-    if (newRecords.length === 0) {
-      console.log(`All ${chunk.length} records already exist in base ${base_name}.`);
+    if (records.length === 0) {
+      console.log(`All of this chunk's ${chunk.length} records already exist in table ${table_name}.`);
       continue;
     }
 
     // Call create method on News table to create all new records in one API call
-    base(base_name).create(newRecords, {typecast: true}, (error, records) => {
+    
+    base(table_name).create(records, {typecast: true}, (error, records) => {
       if (error) {
-        console.error(error);
+        console.error('AIRTABLE ERROR\n', error);
         return;
       }
-      console.log(`Created ${records.length} new records in base ${base_name}.`);
+      console.log(`Created ${records.length} new records in table ${table_name}.`);
     });
   }
 }

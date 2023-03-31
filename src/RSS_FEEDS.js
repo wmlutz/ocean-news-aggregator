@@ -82,6 +82,38 @@ const RSS_FEEDS = [
   {
     source: 'Food Dive',
     url: 'https://www.fooddive.com/feeds/news/'
+  },
+  { 
+    source: 'PV Tech',
+    url: 'https://www.pv-tech.org/feed/'
+  },
+  { 
+    source: 'Finmes',
+    url: 'https://www.finsmes.com/feed'
+  },
+  {
+    source: 'Tech.eu',
+    url: 'https://tech.eu/feed'
+  },
+  { 
+    source: 'Silicon Canals',
+    url: 'https://siliconcanals.com/feed/'
+  },
+  {
+    source: 'Pulse 2.0',
+    url: 'https://pulse2.com/feed/'
+  },
+  {  // Not working
+    source: 'The Vegconomist',
+    url: 'https://vegconomist.com/feed/'
+  },
+  {  // Not working
+    source:'Undercurrent News',
+    url: 'https://www.undercurrentnews.com/feed/'
+  },
+  {  // Not working
+    source: 'Intrafish',
+    url: 'https://services.intrafish.com/api/feed/rss'
   }
 ];
 
