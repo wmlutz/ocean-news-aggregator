@@ -19,6 +19,6 @@ functions:
     handler: index.run
     events:
       - schedule: 
-          rate: rate(7 days)
-          enabled: false
+          rate: rate(6 hours)
+          enabled: true
 
