@@ -44,10 +44,6 @@ const RSS_FEEDS = [
     url: 'https://www.openpr.com/rss.php'
   },
   {
-    source: 'IssueWire',
-    url: 'https://www.issuewire.com/rssfeed.rss'
-  },
-  {
     source: 'MarineLink',
     url: 'https://www.marinelink.com/news/rss'
   },

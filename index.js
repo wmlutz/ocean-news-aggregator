@@ -47,7 +47,7 @@ module.exports.run = async (event, context) => {
   const concatArt = [];  // const concatArt = require('./seed_data.json')
   for (const feed of RSS_FEEDS) {
     const articles = await getRSSArticles(feed.url, feed.source);
-    concatArt.push(...articles);
+    if(!!articles) concatArt.push(...articles);
   }
 
   const filteredData = concatArt.filter(filterFunction);
