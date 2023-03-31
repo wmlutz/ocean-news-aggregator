@@ -19,8 +19,6 @@ async function removeExistingTitles(records, base, table_name) {
       return `Title="${record.title}"`
     }).join(',')
 
-    console.log('TitleString', titleString)
-
     let existingRecords = await base(table_name).select({
       filterByFormula: `OR(${titleString})`
     }).all();

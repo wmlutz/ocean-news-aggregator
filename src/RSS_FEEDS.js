@@ -103,17 +103,51 @@ const RSS_FEEDS = [
     source: 'Pulse 2.0',
     url: 'https://pulse2.com/feed/'
   },
-  {  // Not working
+  { 
     source: 'The Vegconomist',
     url: 'https://vegconomist.com/feed/'
   },
-  {  // Not working
+  {  
     source:'Undercurrent News',
     url: 'https://www.undercurrentnews.com/feed/'
   },
-  {  // Not working
+  {  
     source: 'Intrafish',
     url: 'https://services.intrafish.com/api/feed/rss'
+  },
+  { // NEEDS TESTING
+    source: 'ESG Today',
+    url: 'https://www.esgtoday.com/feed/'
+  },
+  {
+    source: 'Recycling Today',
+    url: 'https://www.recyclingtoday.com/rss/'
+  },
+  {
+    source: 'Waste Today',
+    url: 'https://www.wastetodaymagazine.com/rss/'
+  },
+  {
+    source: 'FinTech Finance News',
+    url: 'https://ffnews.com/feed/'
+  }, {
+    source: 'Tech in Asia',
+    url: 'https://feeds.feedburner.com/techinasia'
+  },
+  {
+    source: 'FinTech Global',
+    url: 'https://fintech.global/feed/'
+  }, {
+    source: 'WRAL Tech Wire',
+    url: 'https://wraltechwire.com/feed/'
+  },
+  {
+    source: 'Biz Journals',
+    url: 'https://rss.bizjournals.com/feed/32a2e2474000a848f47148658adff5fdd24ba546/9688?market=all&selectortype=channel&selectorvalue=1,6,2,3,4,13,17,5,9,10,18,7,11,12,14,15,8,16'
+  },
+  {
+    source: "Crunchbase News",
+    url: 'https://news.crunchbase.com/feed/'
   }
 ];
 
