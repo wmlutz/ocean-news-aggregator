@@ -154,6 +154,9 @@ const RSS_FEEDS = [
   }, {
     source: 'EU Startups News',
     url: 'https://feeds.feedburner.com/eu-startups'
+  },{
+    source: 'Reuters',
+    url: 'https://www.reutersagency.com/feed/'
   }
 ];
 
