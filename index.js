@@ -6,6 +6,7 @@ const { RSS_FEEDS } = require("./src/RSS_FEEDS");
 
 const INVEST_REGEX = /(venture|raise|raised|investment|startup|series a|series b|series c|seed|pre-seed|post-seed|series d|ipo|series e|series f|funding|vc|round|investor|oversubscribed|capital)\b/i
 const INDUSTRY_REGEX = /\b(ocean|seafood|maritime|waterborne|hydrofoil|vessel|vessels|ferry|ferries|fishing|fishery|aquaculture|wind turbine|algae|marine|sail|sails|water|sea|river|offshore wind|wave|microalgae|coastline|shipping|shipbuilding|ship|ships|boat|sailing|container ship|bluetech|oceantech|marinetech|maritimetech|submarine|port|ports)\b/i;
+// const NONO_REGEX = /\b(trucking|)\b/i
 
 const oceanInvestmentFilter = sift({ 
   $and: [
