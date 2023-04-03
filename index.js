@@ -5,9 +5,9 @@ const sift = require('sift');
 const { RSS_FEEDS } = require("./src/RSS_FEEDS");
 
 const INVEST_REGEX = /(venture|raise|raised|investment|startup|series a|series b|series c|seed|pre-seed|post-seed|series d|ipo|series e|series f|funding|vc|round|investor|oversubscribed|capital)\b/i
-const INDUSTRY_REGEX = /\b(ocean|seafood|maritime|waterborne|hydrofoil|vessel|vessels|ferry|ferries|fishing|fishery|aquaculture|wind turbine|algae|marine|water|sea|river|offshore wind|wave|microalgae|coastline|shipping|shipbuilding|ship|ships|boat|sailing|container ship|bluetech|oceantech|marinetech|maritimetech|submarine|port|ports)\b/i;
+const INDUSTRY_REGEX = /\b(ocean|seafood|maritime|waterborne|hydrofoil|vessel|vessels|ferry|ferries|fishing|fishery|aquaculture|wind turbine|algae|marine|sail|sails|water|sea|river|offshore wind|wave|microalgae|coastline|shipping|shipbuilding|ship|ships|boat|sailing|container ship|bluetech|oceantech|marinetech|maritimetech|submarine|port|ports)\b/i;
 
-const filterFunction = sift({ 
+const oceanInvestmentFilter = sift({ 
   $and: [
     {
       title: INVEST_REGEX,
@@ -16,6 +16,13 @@ const filterFunction = sift({
         { description: INDUSTRY_REGEX }
       ]
     }
+  ]
+});
+
+const oceanNewsFilter = sift({ 
+  $or: [
+    { title: INDUSTRY_REGEX },
+    { description: INDUSTRY_REGEX }
   ]
 });
 
@@ -50,16 +57,19 @@ module.exports.run = async (event, context) => {
     if(!!articles) concatArt.push(...articles);
   }
 
-  const filteredData = concatArt.filter(filterFunction);
-  const rejectedData = concatArt.filter(x => !filteredData.includes(x))
+  const oceanStartupFilteredData = concatArt.filter(oceanInvestmentFilter);
+  const oceanFilteredData = concatArt.filter(oceanNewsFilter);
+  const rejectedlength = concatArt.filter(x => !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)).length
 
-  saveToAirtable(filteredData, 'News');
+  saveToAirtable(oceanStartupFilteredData, 'News');
+  saveToAirtable(oceanFilteredData, 'Industry News');
 
   let time = new Date();
   console.log(
     `OceanTech News Aggregator function ran at ${time}.
     Total articles processed: ${concatArt.length}
-    Approved articles: ${filteredData.length}
-    Rejected articles: ${rejectedData.length}
+    OceanTech Investment approved articles: ${oceanStartupFilteredData.length}
+    General Ocean news approved articles: ${oceanFilteredData.length}
+    Rejected articles: ${rejectedlength}
     `);
 };

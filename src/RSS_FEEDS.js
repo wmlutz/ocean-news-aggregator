@@ -157,6 +157,42 @@ const RSS_FEEDS = [
   },{
     source: 'Reuters',
     url: 'https://www.reutersagency.com/feed/'
+  },
+  {
+    source: 'NewsWire',
+    url: 'https://www.newswire.com/newsroom/rss/custom/all-press-releases'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/industry/9000-Technology/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Technology'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/industry/9572-Computer%20Hardware/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Computer%20Hardware'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/industry/9537-Software/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Software'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/industry/7537-Alternative%20Electricity/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Alternative%20Electricity'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/industry/7577-Water/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Water'
+  },
+  {
+    source: 'GlobeNewsWire',
+    url: 'https://www.globenewswire.com/RssFeed/country/United%20States/feedTitle/GlobeNewswire%20-%20News%20from%20United%20States'
+  },
+  {
+    source: 'Ecommerce News',
+    url: 'https://ecommercenews.eu/feed/'
+  },
+  {
+    source: 'Venture Beat',
+    url: 'https://feeds.feedburner.com/venturebeat/SZYF'
   }
 ];
 
