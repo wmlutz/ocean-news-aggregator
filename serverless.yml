@@ -17,6 +17,7 @@ functions:
 
   rateHandler:
     handler: index.run
+    timeout: 30
     events:
       - schedule: 
           rate: rate(6 hours)
