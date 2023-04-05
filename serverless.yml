@@ -14,6 +14,7 @@ provider:
 functions:
   manualRun:
     handler: index.run
+    timeout: 30
 
   rateHandler:
     handler: index.run
