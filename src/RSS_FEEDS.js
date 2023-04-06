@@ -193,6 +193,10 @@ const RSS_FEEDS = [
   {
     source: 'Venture Beat',
     url: 'https://feeds.feedburner.com/venturebeat/SZYF'
+  },
+  {
+    source: 'gCaptain',
+    url: 'https://gcaptain.com/feed/'
   }
 ];
 
