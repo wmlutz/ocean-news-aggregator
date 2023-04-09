@@ -200,4 +200,4 @@ const RSS_FEEDS = [
   }
 ];
 
-exports.RSS_FEEDS = RSS_FEEDS;
+module.exports = RSS_FEEDS;
