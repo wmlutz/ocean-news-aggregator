@@ -1,38 +1,15 @@
-const { Worker } = require('worker_threads');
-const { getRSSArticles } = require('./getRSSArticles');
-const { oceanInvestmentFilter, oceanNewsFilter } = require('./filters');
-const { saveToAirtable } = require('./saveToAirtable');
-const RSS_FEEDS = require('./RSS_FEEDS.js');
+const { oceanInvestmentFilter, oceanNewsFilter } = require('./utils/filters');
+const { saveToAirtable } = require('./utils/saveToAirtable');
+const RSS_FEEDS = require('./maps/feeds.js');
+const { runWorker } = require("./runWorker");
 
 const processArticles = async () => {
-  const concatArt = [];
+    console.time("workerTimer");
 
-  const workers = [];
-  for (const feed of RSS_FEEDS) {
-    const worker = new Worker('./src/rssWorker.js', {
-      workerData: {
-        url: feed.url,
-        source: feed.source,
-      },
-    });
-    workers.push(worker);
-    worker.on('message', (articles) => {
-      if (!!articles) concatArt.push(...articles);
-    });
-    worker.on('error', (error) => {
-      console.log(`Error with ${feed.source} at ${feed.url}`, error);
-    });
-  }
+  const workers = RSS_FEEDS.map((feed) => runWorker(feed));
 
-  const promises = workers.map((worker) => {
-    return new Promise((resolve) => {
-      worker.on('exit', () => {
-        resolve();
-      });
-    });
-  });
-
-  await Promise.all(promises);
+  const concatArt = (await Promise.all(workers)).flat();
+  console.timeEnd("workerTimer");
 
   const oceanStartupFilteredData = concatArt.filter(oceanInvestmentFilter);
   const oceanFilteredData = concatArt.filter(oceanNewsFilter);
@@ -44,7 +21,7 @@ const processArticles = async () => {
   saveToAirtable(oceanStartupFilteredData, 'News');
   saveToAirtable(oceanFilteredData, 'Industry News');
 
-  let time = new Date();
+  const time = new Date();
   console.log(
     `OceanTech News Aggregator function ran at ${time}.
     Total articles processed: ${concatArt.length}
@@ -54,11 +31,6 @@ const processArticles = async () => {
     General Ocean news approved articles: ${oceanFilteredData.length}
     Rejected articles: ${rejectedlength}`
   );
-  
-  // Terminate all worker threads
-  for (const worker of workers) {
-    worker.terminate();
-  }
 };
 
 module.exports = { processArticles };

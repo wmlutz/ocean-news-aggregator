@@ -3,6 +3,7 @@ const parser = new Parser();
 
 async function getRSSArticles(feedUrl, source) {
   try {
+    console.log('getRSSArticles', feedUrl, source)
     const feed = await parser.parseURL(feedUrl);
     const articles = feed.items.filter(x => (x?.language == 'en-US' || !x?.language)).map((item) => {
       const title = item.title || "";

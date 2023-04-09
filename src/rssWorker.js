@@ -1,14 +1,17 @@
-const { parentPort, workerData } = require('worker_threads');
 const getRSSArticles = require('./getRSSArticles');
 
-async function rssWorker(feed) {
-  try {
-    const articles = await getRSSArticles(feed.url, feed.source);
-    console.log(`Fetched ${articles.length} articles from ${feed.source} at ${feed.url}`);
-    return articles;
-  } catch (error) {
-    console.log(`Error processing feed ${feed.url}`, error);
-  }
-}
-
-module.exports = rssWorker;
+onmessage = async (event) => {
+    console.log('rssWorker');
+    const { url, source } = event.data;
+    console.log('rssworker on message', url);
+    try {
+      const articles = await getRSSArticles(url, source);
+      console.log(`Fetched ${articles.length} articles from ${source} at ${url}`);
+      postMessage({ status: 'success', data: articles });
+    } catch (error) {
+      console.log(`Error processing feed ${url}`, error);
+      postMessage({ status: 'error', message: error.message });
+    }
+  };
+  
+  global.rssWorker = onmessage;

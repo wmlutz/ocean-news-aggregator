@@ -1,6 +1,6 @@
 let Airtable = require('airtable');
 let moment = require('moment');
-const { wordEmojiMap } = require('./emojiMap');
+const { wordEmojiMap } = require('../maps/emojis');
 
 function findKeyword(str) {
   let keywords = Object.keys(wordEmojiMap)

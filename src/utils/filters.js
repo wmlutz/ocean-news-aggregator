@@ -1,5 +1,5 @@
 const sift = require('sift');
-const { INVEST_REGEX, INDUSTRY_REGEX } = require("./regexFilters.js");
+const { INVEST_REGEX, INDUSTRY_REGEX } = require("../maps/regexFilters.js");
 
 const oceanInvestmentFilter = sift({
   $and: [
