@@ -1,17 +1,7 @@
 let Airtable = require('airtable');
 let moment = require('moment');
 const { wordEmojiMap } = require('../maps/emojis');
-
-function findKeyword(str) {
-  let keywords = Object.keys(wordEmojiMap)
-  const words = str.split(" ");
-  for (let i = 0; i < words.length; i++) {
-    if (keywords.includes(words[i])) {
-      return words[i];
-    }
-  }
-  return "NONE";
-}
+const { findKeyword } = require("./findKeyword");
 
 async function removeExistingTitles(records, base, table_name) {
   try {
@@ -26,7 +16,7 @@ async function removeExistingTitles(records, base, table_name) {
     let existingTitles = existingRecords.map(record => record.get('Title'));
   
     // Filter out the records with titles that already exist
-    let newRecords = records.filter(record => !existingTitles.includes(record.title));
+    let newRecords = records.filter(record => {console.log('record.title', record?.title); return !existingTitles.includes(record.title)});
   
     return newRecords;
   } catch (error) {

@@ -1,36 +1,66 @@
 const { oceanInvestmentFilter, oceanNewsFilter } = require('./utils/filters');
 const { saveToAirtable } = require('./utils/saveToAirtable');
-const RSS_FEEDS = require('./maps/feeds.js');
-const { runWorker } = require("./runWorker");
+const pullFeeds = require('./utils/pullFeeds');
+const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
+const savePullRun = require('./utils/savePullRun');
+const { getRSSArticles } = require('./getRSSArticles');
 
 const processArticles = async () => {
-    console.time("workerTimer");
+  const rss_feeds = await pullFeeds(25);
+  const recordIds = rss_feeds.map((record) => record.uid);
+  let oceanStartupFilteredData = []
+  let oceanFilteredData = []
+  let rejectedlength = 0;
+  let concatArt = [];
 
-  const workers = RSS_FEEDS.map((feed) => runWorker(feed));
-
-  const concatArt = (await Promise.all(workers)).flat();
-  console.timeEnd("workerTimer");
-
-  const oceanStartupFilteredData = concatArt.filter(oceanInvestmentFilter);
-  const oceanFilteredData = concatArt.filter(oceanNewsFilter);
-  const rejectedlength = concatArt.filter(
-    (x) =>
-      !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)
-  ).length;
-
-  saveToAirtable(oceanStartupFilteredData, 'News');
-  saveToAirtable(oceanFilteredData, 'Industry News');
-
-  const time = new Date();
-  console.log(
-    `OceanTech News Aggregator function ran at ${time}.
-    Total articles processed: ${concatArt.length}
-    OceanTech Investment approved articles: ${
-      oceanStartupFilteredData.length
+  try {
+    for (const feed of rss_feeds) {
+      let resp = await getRSSArticles(feed.Url, feed.Source)
+      resp && concatArt.push(...resp)
     }
-    General Ocean news approved articles: ${oceanFilteredData.length}
-    Rejected articles: ${rejectedlength}`
-  );
+
+    oceanStartupFilteredData = concatArt.filter(oceanInvestmentFilter);
+    oceanFilteredData = concatArt.filter(oceanNewsFilter);
+    rejectedlength = concatArt.filter(
+      (x) =>
+        !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)
+    ).length;
+  
+    saveToAirtable(oceanStartupFilteredData, 'News');
+    saveToAirtable(oceanFilteredData, 'Industry News');
+  } catch (error) {
+    console.log('Error', error)
+    const time = new Date();
+    const pullRunData = {
+      "DateTime Pull": time.toISOString(),
+      "Status": "Completed",
+      "Feeds": recordIds,
+      "Articles Processed": concatArt.length,
+      "Investment Articles": oceanStartupFilteredData.length,
+      "Gen News Articles": oceanFilteredData.length,
+      "Rejected Articles": rejectedlength,
+      "Messages": error.toString()
+    };
+  
+    savePullRun(pullRunData);
+    
+  } finally {
+    markFeedsUpdated(recordIds, new Date());
+    const time = new Date();
+    const pullRunData = {
+      "DateTime Pull": time.toISOString(),
+      "Status": "Completed",
+      "Feeds": recordIds,
+      "Articles Processed": concatArt.length,
+      "Investment Articles": oceanStartupFilteredData.length,
+      "Gen News Articles": oceanFilteredData.length,
+      "Rejected Articles": rejectedlength,
+      "Messages": "None"
+    };
+  
+    savePullRun(pullRunData);
+  }
+  console.log(`OceanTech News Aggregator function ran at ${new Date()}.`)
 };
 
 module.exports = { processArticles };
