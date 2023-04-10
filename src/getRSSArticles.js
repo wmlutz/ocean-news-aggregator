@@ -1,11 +1,17 @@
 const Parser = require('rss-parser');
+const moment = require('moment');
 const parser = new Parser();
 
 async function getRSSArticles(feedUrl, source) {
   try {
     console.log('Getting rss', feedUrl, source)
     const feed = await parser.parseURL(feedUrl);
-    const articles = feed.items.filter(x => (x?.language == 'en-US' || !x?.language)).map((item) => {
+    const cutoffDate = moment().subtract(40, 'days');
+    const articles = feed.items.filter(item => {
+      const language = item.language || 'en-US';
+      const publishedAt = moment(item.isoDate || item.pubDate);
+      return language.startsWith('en') && publishedAt.isSameOrAfter(cutoffDate);
+    }).map((item) => {
       const title = item.title || "";
       const url = item.link || "";
       const description = item.contentSnippet || item.description || "";

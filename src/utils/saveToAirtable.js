@@ -16,11 +16,14 @@ async function removeExistingTitles(records, base, table_name) {
     let existingTitles = existingRecords.map(record => record.get('Title'));
   
     // Filter out the records with titles that already exist
-    let newRecords = records.filter(record => {console.log('record.title', record?.title); return !existingTitles.includes(record.title)});
+    let newRecords = records.filter(record => !existingTitles.includes(record.title));
   
     return newRecords;
   } catch (error) {
     console.log('remove dupe error', error)
+    console.log('titleString', records.map(record => {
+      return `Title="${record.title}"`
+    }).join(','))
   }
 }
 

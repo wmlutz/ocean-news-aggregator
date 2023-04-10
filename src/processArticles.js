@@ -4,7 +4,7 @@ const pullFeeds = require('./utils/pullFeeds');
 const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
 const savePullRun = require('./utils/savePullRun');
 const { getRSSArticles } = require('./getRSSArticles');
-const { getRandomSubarray } = require('./utils/getRandomSubArray');
+const { getRandomSubarray } = require('./utils/getRandomSubarray');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
@@ -30,6 +30,7 @@ const processArticles = async () => {
   
     saveToAirtable(oceanStartupFilteredData, 'News');
     saveToAirtable(oceanFilteredData, 'Industry News');
+    saveToAirtable(rejected, "Rejected");
   } catch (error) {
     console.log('Error', error)
     const time = new Date();
@@ -60,8 +61,8 @@ const processArticles = async () => {
       "Messages": "None"
     };
 
-    const subArray = getRandomSubarray(rejected, 10);
-    console.log('random selection of rejected articles', subArray);
+    // const subArray = getRandomSubarray(rejected, 10);
+    // console.log('random selection of rejected articles', subArray);
   
     savePullRun(pullRunData);
   }
