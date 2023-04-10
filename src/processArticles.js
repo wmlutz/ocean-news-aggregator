@@ -4,6 +4,7 @@ const pullFeeds = require('./utils/pullFeeds');
 const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
 const savePullRun = require('./utils/savePullRun');
 const { getRSSArticles } = require('./getRSSArticles');
+const { getRandomSubarray } = require('./utils/getRandomSubArray');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
@@ -11,7 +12,7 @@ const processArticles = async () => {
   
   let oceanStartupFilteredData = []
   let oceanFilteredData = []
-  let rejectedlength = 0;
+  let rejected = [];
   let concatArt = [];
 
   try {
@@ -22,10 +23,10 @@ const processArticles = async () => {
 
     oceanStartupFilteredData = concatArt.filter(oceanInvestmentFilter);
     oceanFilteredData = concatArt.filter(oceanNewsFilter);
-    rejectedlength = concatArt.filter(
+    rejected = concatArt.filter(
       (x) =>
         !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)
-    ).length;
+    );
   
     saveToAirtable(oceanStartupFilteredData, 'News');
     saveToAirtable(oceanFilteredData, 'Industry News');
@@ -39,7 +40,7 @@ const processArticles = async () => {
       "Articles Processed": concatArt.length,
       "Investment Articles": oceanStartupFilteredData.length,
       "Gen News Articles": oceanFilteredData.length,
-      "Rejected Articles": rejectedlength,
+      "Rejected Articles": rejected.length,
       "Messages": error.toString()
     };
   
@@ -55,9 +56,12 @@ const processArticles = async () => {
       "Articles Processed": concatArt.length,
       "Investment Articles": oceanStartupFilteredData.length,
       "Gen News Articles": oceanFilteredData.length,
-      "Rejected Articles": rejectedlength,
+      "Rejected Articles": rejected.length,
       "Messages": "None"
     };
+
+    const subArray = getRandomSubarray(rejected, 10);
+    console.log('random selection of rejected articles', subArray);
   
     savePullRun(pullRunData);
   }

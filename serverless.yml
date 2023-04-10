@@ -21,6 +21,6 @@ functions:
     timeout: 30
     events:
       - schedule: 
-          rate: rate(3 hours)
+          rate: rate(2 hours)
           enabled: true
 

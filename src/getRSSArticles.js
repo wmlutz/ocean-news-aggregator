@@ -21,7 +21,7 @@ async function getRSSArticles(feedUrl, source) {
     });
     return articles;
   } catch (error) {
-    console.error(error);
+    console.error(error, feedUrl, source);
   }
 }
 
