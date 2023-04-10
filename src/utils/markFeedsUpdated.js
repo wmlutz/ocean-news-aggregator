@@ -3,7 +3,9 @@ const Airtable = require('airtable');
 // create an instance of the Airtable API with your API key and base ID
 const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appBOBEPYI0u4OtWc');
 
-const markFeedsUpdated = async (recordIds, lastPulledDate) => {
+const markFeedsUpdated = async (recordIdOrig, lastPulledDate) => {
+  const recordIds = [...recordIdOrig];
+
   try {
     const groups = []; // array to store groups of 10 record IDs
 

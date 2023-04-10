@@ -7,7 +7,8 @@ const { getRSSArticles } = require('./getRSSArticles');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
-  const recordIds = rss_feeds.map((record) => record.uid);
+  const recordIds = rss_feeds.map((record) => record.uid); // THIS IS BROKEN AND I DON'T KNOW WHY WHEN UPDATING PULLRUN DATA
+  
   let oceanStartupFilteredData = []
   let oceanFilteredData = []
   let rejectedlength = 0;
