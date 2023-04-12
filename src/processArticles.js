@@ -31,6 +31,7 @@ const processArticles = async () => {
     await saveToAirtable(oceanStartupFilteredData, 'Venture News');
     await saveToAirtable(oceanFilteredData, 'Industry News');
     await saveToAirtable(rejected.slice(0, 10), "Rejected");
+    
   } catch (error) {
     console.log('Error', error)
     const time = new Date();

@@ -9,7 +9,7 @@ const savePullRun = async (data) => {
         fields: data,
       },
     ]);
-    console.log(`Created record with ID: ${record[0].id}`);
+    console.log(`Created PullRun record with ID: ${record[0].id}`);
   } catch (error) {
     console.error('Error creating record:', error);
   }
