@@ -28,6 +28,7 @@ async function removeExistingTitles(records, base, table_name) {
 }
 
 async function saveToAirtable(articles, table_name) {
+  console.log("Saving to Airtable . . .\n")
   let API_KEY = process.env.AIRTABLE_API_KEY;
   let base = new Airtable({ apiKey: API_KEY }).base('appBOBEPYI0u4OtWc');
 

@@ -3,11 +3,16 @@ const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appBOB
 
 const savePullRun = async (data) => {
   const table = base('Pull Runs');
-  await table.create([
-    {
-      fields: data,
-    },
-  ]);
+  try {
+    const record = await table.create([
+      {
+        fields: data,
+      },
+    ]);
+    console.log(`Created record with ID: ${record[0].id}`);
+  } catch (error) {
+    console.error('Error creating record:', error);
+  }
 };
 
 module.exports = savePullRun;

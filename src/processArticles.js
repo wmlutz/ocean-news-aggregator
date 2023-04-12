@@ -4,7 +4,7 @@ const pullFeeds = require('./utils/pullFeeds');
 const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
 const savePullRun = require('./utils/savePullRun');
 const { getRSSArticles } = require('./getRSSArticles');
-const { getRandomSubarray } = require('./utils/getRandomSubarray');
+// const { getRandomSubarray } = require('./utils/getRandomSubarray');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
@@ -28,9 +28,9 @@ const processArticles = async () => {
         !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)
     );
   
-    saveToAirtable(oceanStartupFilteredData, 'News');
-    saveToAirtable(oceanFilteredData, 'Industry News');
-    saveToAirtable(rejected, "Rejected");
+    await saveToAirtable(oceanStartupFilteredData, 'Venture News');
+    await saveToAirtable(oceanFilteredData, 'Industry News');
+    await saveToAirtable(rejected.slice(0, 10), "Rejected");
   } catch (error) {
     console.log('Error', error)
     const time = new Date();
@@ -45,7 +45,7 @@ const processArticles = async () => {
       "Messages": error.toString()
     };
   
-    savePullRun(pullRunData);
+    await savePullRun(pullRunData);
     
   } finally {
     markFeedsUpdated(recordIds, new Date());
@@ -61,10 +61,9 @@ const processArticles = async () => {
       "Messages": "None"
     };
 
-    // const subArray = getRandomSubarray(rejected, 10);
-    // console.log('random selection of rejected articles', subArray);
+    console.log('\n\nsaving pullRunData', pullRunData)
   
-    savePullRun(pullRunData);
+    await savePullRun(pullRunData);
   }
   console.log(`OceanTech News Aggregator function ran at ${new Date()}.`)
 };
