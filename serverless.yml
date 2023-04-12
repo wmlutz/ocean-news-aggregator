@@ -23,4 +23,12 @@ functions:
       - schedule: 
           rate: rate(2 hours)
           enabled: true
+  
+  cleanUp:
+    handler: index.cleanUp
+    events:
+      - schedule: 
+          rate: rate(24 hours)
+          enabled: true
+
 
