@@ -27,6 +27,8 @@ const processArticles = async () => {
       (x) =>
         !oceanStartupFilteredData.includes(x) || !oceanFilteredData.includes(x)
     );
+
+    console.log("Industry news", oceanFilteredData.slice(0,10))
   
     await saveToAirtable(oceanStartupFilteredData, 'Venture News');
     await saveToAirtable(oceanFilteredData, 'Industry News');
