@@ -1,10 +1,13 @@
+let Airtable = require('airtable');
+
+let API_KEY = process.env.AIRTABLE_API_KEY;
+let base = new Airtable({ apiKey: API_KEY }).base('appBOBEPYI0u4OtWc')
+
 const cleanUpProcess = async (tableName, age, unit) => {
   try {
     console.log(`Running cleanup for ${tableName} table`);
 
-    const table = base(tableName);
-    const recordsToDelete = await table
-      .select({
+    const recordsToDelete = await base(tableName).select({
         filterByFormula: `DATETIME_DIFF(NOW(), CREATED_TIME(), '${unit}') > ${age}`,
         fields: ["id"],
       })
@@ -22,7 +25,7 @@ const cleanUpProcess = async (tableName, age, unit) => {
       );
       const batchIds = batchRecords.map((record) => record.id);
 
-      await table.destroy(batchIds);
+      // await table.destroy(batchIds);
       console.log(`Deleted batch of ${batchIds.length} records`);
 
       batchIndex += batchSize;

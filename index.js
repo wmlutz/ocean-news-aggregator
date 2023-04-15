@@ -9,7 +9,7 @@ module.exports.run = async (event, context) => {
 
 module.exports.cleanUp = async (event, context) => {
   await cleanUpProcess("Rejected", 2, "days");
-  await cleanUpProcess("Pull Run", 8, "weeks");
+  await cleanUpProcess("Pull Runs", 8, "weeks");
   await cleanUpProcess("Industry News", 8, "weeks");
-  await cleanUpProcess("Venture News", 12, "weeks");
+  await cleanUpProcess("Venture News", 8, "weeks");
 }
