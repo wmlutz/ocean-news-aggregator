@@ -1,23 +1,19 @@
-const sift = require('sift');
-const { INVEST_REGEX, INDUSTRY_REGEX } = require("../maps/regexFilters.js");
+const { keywordArray } = require("../maps/keywordArray");
 
-const oceanInvestmentFilter = sift({
-  $and: [
-    {
-      title: INVEST_REGEX,
-      $or: [
-        { title: INDUSTRY_REGEX },
-        { description: INDUSTRY_REGEX }
-      ]
-    }
-  ]
-});
+function filterJobsBy(jobs, type = "venture") {
+  try {
+    const filteredJobs = jobs.filter(job => {
+      const jobTitle = job.title.toLowerCase();
+      const description = job.description.toLowerCase();
+      return keywordArray[type].some(keyword => jobTitle.includes(keyword) || description.includes(keyword));
+    });
+  
+    return filteredJobs
+  } catch (error) {
+    console.log('filterjobs error', error)
+    return [];
+  }
+  
+}
 
-const oceanNewsFilter = sift({
-  $or: [
-    { title: INDUSTRY_REGEX },
-    { description: INDUSTRY_REGEX }
-  ]
-});
-
-module.exports = { oceanNewsFilter, oceanInvestmentFilter };
+module.exports = { filterJobsBy };
