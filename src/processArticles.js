@@ -3,8 +3,7 @@ const pullFeeds = require('./utils/pullFeeds');
 const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
 const savePullRun = require('./utils/savePullRun');
 const { getRSSArticles } = require('./getRSSArticles');
-const { filterJobsBy } = require('./utils/filters');
-// const { testArticles } = require('./temparticles');
+const { filterArticlesBy } = require('./utils/filters');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
@@ -15,16 +14,14 @@ const processArticles = async () => {
   let rejected = [];
   let concatArt = [];
 
-  console.log('test articles loaded: ', concatArt.length)
-
   try {
     for (const feed of rss_feeds) {
       let resp = await getRSSArticles(feed.Url, feed.Source)
       resp && concatArt.push(...resp)
     }
 
-    industryDataFiltered = filterJobsBy(concatArt, "industry")
-    ventureDataFiltered = filterJobsBy(industryDataFiltered, "venture")
+    industryDataFiltered = filterArticlesBy(concatArt, "industry")
+    ventureDataFiltered = filterArticlesBy(industryDataFiltered, "venture")
 
     rejected = concatArt.filter(
       (x) =>

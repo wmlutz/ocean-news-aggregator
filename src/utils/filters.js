@@ -1,19 +1,19 @@
 const { keywordArray } = require("../maps/keywordArray");
 
-function filterJobsBy(jobs, type = "venture") {
+function filterArticlesBy(articles, type = "venture") {
   try {
-    const filteredJobs = jobs.filter(job => {
-      const jobTitle = job.title.toLowerCase();
-      const description = job.description.toLowerCase();
-      return keywordArray[type].some(keyword => jobTitle.includes(keyword) || description.includes(keyword));
+    const filteredArticles = articles.filter(article => {
+      const articleTitle = article.title.toLowerCase();
+      const description = article.description.toLowerCase();
+      const keywords = keywordArray[type].map(keyword => new RegExp(`\\b${keyword}\\b`, 'gi'));
+      return keywords.some(keyword => articleTitle.match(keyword) || description.match(keyword));
     });
-  
-    return filteredJobs
+
+    return filteredArticles
   } catch (error) {
-    console.log('filterjobs error', error)
+    console.log('filterarticles error', error)
     return [];
   }
-  
 }
 
-module.exports = { filterJobsBy };
+module.exports = { filterArticlesBy };
