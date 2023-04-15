@@ -1,11 +1,10 @@
-const { ventureSift, industrySift  } = require('./utils/filters');
 const { saveToAirtable } = require('./utils/saveToAirtable');
 const pullFeeds = require('./utils/pullFeeds');
 const { markFeedsUpdated } = require('./utils/markFeedsUpdated');
 const savePullRun = require('./utils/savePullRun');
 const { getRSSArticles } = require('./getRSSArticles');
 const { filterJobsBy } = require('./utils/filters');
-const { testArticles } = require('./temparticles');
+// const { testArticles } = require('./temparticles');
 
 const processArticles = async () => {
   const rss_feeds = await pullFeeds(25);
@@ -31,7 +30,7 @@ const processArticles = async () => {
       (x) =>
         !ventureDataFiltered.includes(x) || !industryDataFiltered.includes(x)
     );
-    
+
     await saveToAirtable(ventureDataFiltered, 'Venture News');
     await saveToAirtable(industryDataFiltered, 'Industry News');
     await saveToAirtable(rejected.slice(0, 10), "Rejected");
