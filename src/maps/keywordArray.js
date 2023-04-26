@@ -54,6 +54,7 @@ const keywordArray = {
     'river',
     'offshore wind',
     'wave',
+    'shrimp',
     'microalgae',
     'coastline',
     'shipping',
