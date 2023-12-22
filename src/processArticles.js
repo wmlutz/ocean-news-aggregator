@@ -6,22 +6,22 @@ const { getRSSArticles } = require('./getRSSArticles');
 const { filterArticlesBy } = require('./utils/filters');
 
 const processArticles = async () => {
-  const rss_feeds = await pullFeeds(25);
+  const rss_feeds = await pullFeeds(10);
   const recordIds = rss_feeds.map((record) => record.uid);
   
-  let ventureDataFiltered = []
-  let industryDataFiltered = []
+  let ventureDataFiltered = [];
+  let industryDataFiltered = [];
   let rejected = [];
   let concatArt = [];
 
   try {
     for (const feed of rss_feeds) {
-      let resp = await getRSSArticles(feed.Url, feed.Source)
-      resp && concatArt.push(...resp)
+      let resp = await getRSSArticles(feed.Url, feed.Source);
+      resp && concatArt.push(...resp);
     }
 
-    industryDataFiltered = filterArticlesBy(concatArt, "industry")
-    ventureDataFiltered = filterArticlesBy(industryDataFiltered, "venture")
+    industryDataFiltered = filterArticlesBy(concatArt, 'industry');
+    ventureDataFiltered = filterArticlesBy(industryDataFiltered, 'venture');
 
     rejected = concatArt.filter(
       (x) =>
@@ -30,20 +30,20 @@ const processArticles = async () => {
 
     await saveToAirtable(ventureDataFiltered, 'Venture News');
     await saveToAirtable(industryDataFiltered, 'Industry News');
-    await saveToAirtable(rejected.slice(0, 10), "Rejected");
+    await saveToAirtable(rejected.slice(0, 10), 'Rejected');
     
   } catch (error) {
-    console.log('Error', error)
+    console.log('Error', error);
     const time = new Date();
     const pullRunData = {
-      "DateTime Pull": time.toISOString(),
-      "Status": "Completed",
-      "Feeds": recordIds,
-      "Articles Processed": concatArt.length,
-      "Investment Articles": ventureDataFiltered.length,
-      "Gen News Articles": industryDataFiltered.length,
-      "Rejected Articles": rejected.length,
-      "Messages": error.toString()
+      'DateTime Pull': time.toISOString(),
+      'Status': 'Completed',
+      'Feeds': recordIds,
+      'Articles Processed': concatArt.length,
+      'Investment Articles': ventureDataFiltered.length,
+      'Gen News Articles': industryDataFiltered.length,
+      'Rejected Articles': rejected.length,
+      'Messages': error.toString()
     };
   
     await savePullRun(pullRunData);
@@ -52,21 +52,21 @@ const processArticles = async () => {
     markFeedsUpdated(recordIds, new Date());
     const time = new Date();
     const pullRunData = {
-      "DateTime Pull": time.toISOString(),
-      "Status": "Completed",
-      "Feeds": recordIds,
-      "Articles Processed": concatArt.length,
-      "Investment Articles": ventureDataFiltered.length,
-      "Gen News Articles": industryDataFiltered.length,
-      "Rejected Articles": rejected.length,
-      "Messages": "None"
+      'DateTime Pull': time.toISOString(),
+      'Status': 'Completed',
+      'Feeds': recordIds,
+      'Articles Processed': concatArt.length,
+      'Investment Articles': ventureDataFiltered.length,
+      'Gen News Articles': industryDataFiltered.length,
+      'Rejected Articles': rejected.length,
+      'Messages': 'None'
     };
 
-    console.log('Saving pullRunData\n', pullRunData)
+    console.log('Saving pullRunData\n', pullRunData);
   
     await savePullRun(pullRunData);
   }
-  console.log(`OceanTech News Aggregator function ran at ${new Date()}.`)
+  console.log(`OceanTech News Aggregator function ran at ${new Date()}.`);
 };
 
 module.exports = { processArticles };
