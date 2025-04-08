@@ -29,7 +29,7 @@ const processArticles = async () => {
     );
 
     await saveToAirtable(ventureDataFiltered, 'Venture News');
-    await saveToAirtable(industryDataFiltered, 'Industry News');
+    // await saveToAirtable(industryDataFiltered, 'Industry News');
     await saveToAirtable(rejected.slice(0, 10), 'Rejected');
     
   } catch (error) {
