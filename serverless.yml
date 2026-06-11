@@ -7,7 +7,6 @@ useDotenv: true
 provider:
   environment:
     AIRTABLE_API_KEY: ${param:airtableKey}
-    GNEWS_API_KEY: ${param:gNewsKey}
   name: aws
   runtime: nodejs18.x
 
